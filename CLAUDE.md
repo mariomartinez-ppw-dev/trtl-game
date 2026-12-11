@@ -33,14 +33,17 @@ tests/           Vitest, node environment, mirrors src/core
 - **Single source of truth: the list of confirmed commands.** Pose and segments are derived by `replay(commands)`. Undo/redo = moving a cursor over that list.
 - Previews are transient UI state and never modify the command list.
 - No framework or reactive store: simple subscribe/notify, full redraw of the drawing layer per change.
-- Use `// @ts-check` + JSDoc types in `src/core/`.
+- Use `// @ts-check` + JSDoc types in all of `src/`. One-off strict check (no dependency added):
+  `npx -y -p typescript tsc --noEmit --allowJs --checkJs --strict --target es2022 --module nodenext --moduleResolution nodenext --lib es2022,dom src/core/*.js src/render/*.js src/ui/*.js src/main.js`
+- Camera (`src/render/camera.js`): "grow only when needed". Default view 10 units wide centred on the origin; grows to fit content + margin; never below the default; matches the screen aspect. The turtle marker keeps a constant on-screen size.
+- `toSvg()` in `src/render/coords.js` is the only place where y is flipped.
 
 ## Model conventions
 - Coordinates: mathematical, **y up**. Only the renderer flips y for SVG.
 - Heading in degrees: **0° = up (north)**, `right` turns clockwise, `left` counter-clockwise (LOGO style).
 - Distances in abstract **grid units**, not pixels.
 - Commands: separate `forward` / `back` / `left` / `right` / `penUp` / `penDown` with positive amounts.
-- Turtle starts at (0, 0), heading 0°, pen down.
+- Turtle always starts at (0, 0), heading 0°, pen down, for every challenge. Where the origin appears on screen is a camera concern (a challenge may later declare an initial framing).
 - Multiples of 90° use exact trig (`headingToVector`); headings are rounded to 1e-9 to drop float noise.
 - Valid commands: distance > 0; angle in (0, 360]. Repeated pen commands are allowed.
 - Geometry comparisons always use explicit tolerances (never `===` on computed floats).
@@ -55,8 +58,8 @@ tests/           Vitest, node environment, mirrors src/core
 | # | Increment | Status |
 |---|---|---|
 | 01 | Vite + Vitest setup, full-screen SVG, PWA manifest, GitHub Pages deploy, OS theme | done |
-| 02 | Turtle core: pose, commands, replay, undo/redo | done (awaiting evaluation) |
-| 03 | SVG rendering + temporary fixed-step buttons + undo/redo + auto-fit camera | |
+| 02 | Turtle core: pose, commands, replay, undo/redo | done |
+| 03 | SVG rendering + temporary fixed-step buttons + undo/redo + grow-only camera | done (awaiting evaluation) |
 | 04 | Planar graph: vertex merging, intersection splitting, overlaps | |
 | 05 | Face (closed region) extraction | |
 | 06 | House validator + hints | |

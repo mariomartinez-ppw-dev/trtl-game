@@ -4,16 +4,32 @@
   color-scheme: light dark;
   --paper: #f6f1e3;
   --ink: #2b2b2b;
+  --line: #2b2b2b;
+  --grid: #e6dfcb;
+  --grid-major: #d4cab0;
   --turtle-shell: #4caf6d;
   --turtle-skin: #2f7d4f;
+  --button-bg: #ffffff;
+  --button-ink: #2b2b2b;
+  --button-border: #d9d0b8;
+  --button-active: #ffe08a;
+  --bar-bg: #ece5d2;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #1e2320;
     --ink: #e8e4d8;
+    --line: #f1ede2;
+    --grid: #2a302c;
+    --grid-major: #39413b;
     --turtle-shell: #5cc27e;
     --turtle-skin: #3f9a63;
+    --button-bg: #2c332e;
+    --button-ink: #e8e4d8;
+    --button-border: #3d4640;
+    --button-active: #7a6420;
+    --bar-bg: #171b18;
   }
 }
 
@@ -38,10 +54,17 @@ body {
   overscroll-behavior: none;
 }
 
+/* Layout: drawing area takes all the space, controls at the bottom. */
 #app {
   height: 100dvh;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
+#canvas {
+  position: relative;
+  min-height: 0;
 }
 
 #stage {
@@ -52,12 +75,106 @@ body {
   touch-action: none;
 }
 
+/* Drawing */
+#stage .grid line {
+  stroke: var(--grid);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+#stage .grid line.major {
+  stroke: var(--grid-major);
+}
+
+#stage .drawing line {
+  stroke: var(--line);
+  stroke-width: 4px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
 .turtle .shell {
   fill: var(--turtle-shell);
 }
 
 .turtle .skin {
   fill: var(--turtle-skin);
+}
+
+/* Pen up: faded turtle, so the child knows it will not draw. */
+.turtle.pen-up {
+  opacity: 0.4;
+}
+
+/* Buttons */
+button {
+  font: inherit;
+  color: var(--button-ink);
+  background: var(--button-bg);
+  border: 2px solid var(--button-border);
+  border-radius: 14px;
+  min-height: 56px;
+  min-width: 56px;
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  touch-action: manipulation; /* no double-tap zoom */
+}
+
+button .symbol {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+button .label {
+  font-size: 0.75rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+button.active {
+  background: var(--button-active);
+}
+
+/* Undo / redo overlay, top-right of the drawing area */
+#history {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 8px;
+}
+
+/* Bottom control bar */
+#controls {
+  background: var(--bar-bg);
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.control-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 /* Portrait-only: on touch devices in landscape, cover the game with a hint.

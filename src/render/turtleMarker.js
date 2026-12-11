@@ -1,3 +1,4 @@
+// @ts-check
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /**
@@ -9,6 +10,7 @@ export function createTurtleMarker() {
   const g = document.createElementNS(SVG_NS, 'g');
   g.classList.add('turtle');
 
+  /** @type {[string, string, Record<string, number | string>][]} */
   const parts = [
     // legs
     ['ellipse', 'skin', { cx: -2.4, cy: -1.8, rx: 1, ry: 0.8 }],
