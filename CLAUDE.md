@@ -41,6 +41,8 @@ tests/           Vitest, node environment, mirrors src/core
 - Distances in abstract **grid units**, not pixels.
 - Commands: separate `forward` / `back` / `left` / `right` / `penUp` / `penDown` with positive amounts.
 - Turtle starts at (0, 0), heading 0°, pen down.
+- Multiples of 90° use exact trig (`headingToVector`); headings are rounded to 1e-9 to drop float noise.
+- Valid commands: distance > 0; angle in (0, 360]. Repeated pen commands are allowed.
 - Geometry comparisons always use explicit tolerances (never `===` on computed floats).
 
 ## Commands
@@ -52,8 +54,8 @@ tests/           Vitest, node environment, mirrors src/core
 ## Increment plan
 | # | Increment | Status |
 |---|---|---|
-| 01 | Vite + Vitest setup, full-screen SVG, PWA manifest, GitHub Pages deploy | done (awaiting evaluation) |
-| 02 | Turtle core: pose, commands, replay, undo/redo | |
+| 01 | Vite + Vitest setup, full-screen SVG, PWA manifest, GitHub Pages deploy, OS theme | done |
+| 02 | Turtle core: pose, commands, replay, undo/redo | done (awaiting evaluation) |
 | 03 | SVG rendering + temporary fixed-step buttons + undo/redo + auto-fit camera | |
 | 04 | Planar graph: vertex merging, intersection splitting, overlaps | |
 | 05 | Face (closed region) extraction | |
