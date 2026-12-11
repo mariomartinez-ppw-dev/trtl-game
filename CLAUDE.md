@@ -34,9 +34,11 @@ tests/           Vitest, node environment, mirrors src/core
 - Previews are transient UI state and never modify the command list.
 - No framework or reactive store: simple subscribe/notify, full redraw of the drawing layer per change.
 - Use `// @ts-check` + JSDoc types in all of `src/`. One-off strict check (no dependency added):
-  `npx -y -p typescript tsc --noEmit --allowJs --checkJs --strict --target es2022 --module nodenext --moduleResolution nodenext --lib es2022,dom src/core/*.js src/render/*.js src/ui/*.js src/main.js`
+  `npx -y -p typescript tsc --noEmit --allowJs --checkJs --strict --target es2022 --module nodenext --moduleResolution nodenext --lib es2022,dom src/core/*.js src/core/geometry/*.js src/render/*.js src/ui/*.js src/main.js`
 - Camera (`src/render/camera.js`): "grow only when needed". Default view 10 units wide centred on the origin; grows to fit content + margin; never below the default; matches the screen aspect. The turtle marker keeps a constant on-screen size.
 - `toSvg()` in `src/render/coords.js` is the only place where y is flipped.
+- Planar graph (`src/core/geometry/graph.js`): `buildGraph(segments)` → vertices + de-duplicated edges, split at crossings, T-junctions and overlaps. Snap tolerance 0.25 grid units (`DEFAULT_SNAP_TOLERANCE`, revisit with the distance guide in 08). **Earlier-drawn geometry wins** when snapping. Collinear intermediate vertices are kept (simplified in 05). Segments are never modified.
+- Debug view: add `?debug` to the URL to overlay the graph (coloured edges, vertex dots, counters). Hard-coded colours are allowed only there.
 
 ## Model conventions
 - Coordinates: mathematical, **y up**. Only the renderer flips y for SVG.
@@ -59,8 +61,8 @@ tests/           Vitest, node environment, mirrors src/core
 |---|---|---|
 | 01 | Vite + Vitest setup, full-screen SVG, PWA manifest, GitHub Pages deploy, OS theme | done |
 | 02 | Turtle core: pose, commands, replay, undo/redo | done |
-| 03 | SVG rendering + temporary fixed-step buttons + undo/redo + grow-only camera | done (awaiting evaluation) |
-| 04 | Planar graph: vertex merging, intersection splitting, overlaps | |
+| 03 | SVG rendering + temporary fixed-step buttons + undo/redo + grow-only camera | done (first kid feedback: positive) |
+| 04 | Planar graph: vertex merging, intersection splitting, overlaps | done (awaiting evaluation) |
 | 05 | Face (closed region) extraction | |
 | 06 | House validator + hints | |
 | 07 | Turn protractor | |

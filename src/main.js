@@ -2,6 +2,7 @@
 import { createHistory, push, undo, redo, canUndo, canRedo, activeCommands } from './core/history.js';
 import { replay } from './core/replay.js';
 import { computeBounds } from './core/bounds.js';
+import { buildGraph } from './core/geometry/graph.js';
 import { computeView } from './render/camera.js';
 import { createStage } from './render/stage.js';
 import { createControls } from './ui/controls.js';
@@ -11,6 +12,14 @@ import { createControls } from './ui/controls.js';
 const svg = /** @type {SVGSVGElement} */ (/** @type {unknown} */ (document.getElementById('stage')));
 const bar = /** @type {HTMLElement} */ (document.getElementById('controls'));
 const historyBox = /** @type {HTMLElement} */ (document.getElementById('history'));
+
+// Developer view: add `?debug` to the URL to see the geometry the game derives.
+const DEBUG = new URLSearchParams(location.search).has('debug');
+const debugInfo = DEBUG ? document.createElement('div') : null;
+if (debugInfo) {
+  debugInfo.id = 'debug-info';
+  svg.parentElement?.appendChild(debugInfo);
+}
 
 // Build session: the history is the only state. Everything else is derived.
 /** @type {History} */
@@ -38,7 +47,12 @@ function update() {
   const aspect = width > 0 && height > 0 ? width / height : 1;
   const view = computeView(computeBounds(segments, pose), aspect);
 
-  stage.render({ view, segments, pose });
+  const graph = DEBUG ? buildGraph(segments) : undefined;
+  if (debugInfo && graph) {
+    debugInfo.textContent = `vertices ${graph.vertices.length} · edges ${graph.edges.length}`;
+  }
+
+  stage.render({ view, segments, pose, graph });
   controls.update({ canUndo: canUndo(history), canRedo: canRedo(history), penDown: pose.penDown });
 }
 

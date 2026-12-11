@@ -106,6 +106,28 @@ body {
   opacity: 0.4;
 }
 
+/* Debug view (?debug): graph overlay and counters. Not shown to players. */
+#stage .debug line {
+  stroke-width: 3px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+#stage .debug circle {
+  fill: #e0245e;
+}
+
+#debug-info {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font: 0.8rem ui-monospace, monospace;
+  background: var(--button-bg);
+  border: 1px solid var(--button-border);
+}
+
 /* Buttons */
 button {
   font: inherit;

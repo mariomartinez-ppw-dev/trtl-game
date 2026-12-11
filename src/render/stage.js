@@ -6,6 +6,7 @@ import { DEFAULT_VIEW_WIDTH } from './camera.js';
 /** @typedef {import('../core/types.js').Segment} Segment */
 /** @typedef {import('../core/types.js').Pose} Pose */
 /** @typedef {import('./camera.js').ViewBox} ViewBox */
+/** @typedef {import('../core/geometry/graph.js').Graph} Graph */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -28,20 +29,54 @@ export function createStage(svg) {
 
   const gridLayer = layer(svg, 'grid');
   const drawingLayer = layer(svg, 'drawing');
+  const debugLayer = layer(svg, 'debug');
   const turtle = createTurtleMarker();
   svg.appendChild(turtle);
 
   /**
-   * @param {{ view: ViewBox, segments: readonly Segment[], pose: Pose }} scene
+   * @param {{ view: ViewBox, segments: readonly Segment[], pose: Pose, graph?: Graph }} scene
+   *   `graph` is only passed in debug mode.
    */
-  function render({ view, segments, pose }) {
+  function render({ view, segments, pose, graph }) {
     svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.width} ${view.height}`);
     renderGrid(gridLayer, view);
     renderSegments(drawingLayer, segments);
+    debugLayer.replaceChildren();
+    if (graph) renderGraph(debugLayer, graph, view);
     placeTurtle(turtle, pose, view);
   }
 
   return { render };
+}
+
+/**
+ * DEBUG ONLY (`?debug` in the URL): each graph edge in its own colour and
+ * each vertex as a dot. Hard-coded colours are fine here: never shown to players.
+ * @param {SVGGElement} g
+ * @param {Graph} graph
+ * @param {ViewBox} view
+ */
+function renderGraph(g, graph, view) {
+  const radius = (0.12 * view.width) / DEFAULT_VIEW_WIDTH;
+  for (const e of graph.edges) {
+    const a = toSvg(graph.vertices[e.a]);
+    const b = toSvg(graph.vertices[e.b]);
+    const line = document.createElementNS(SVG_NS, 'line');
+    line.setAttribute('x1', String(a.x));
+    line.setAttribute('y1', String(a.y));
+    line.setAttribute('x2', String(b.x));
+    line.setAttribute('y2', String(b.y));
+    line.setAttribute('stroke', `hsl(${(e.id * 137.5) % 360} 85% 50%)`);
+    g.appendChild(line);
+  }
+  for (const v of graph.vertices) {
+    const p = toSvg(v);
+    const dot = document.createElementNS(SVG_NS, 'circle');
+    dot.setAttribute('cx', String(p.x));
+    dot.setAttribute('cy', String(p.y));
+    dot.setAttribute('r', String(radius));
+    g.appendChild(dot);
+  }
 }
 
 /**
