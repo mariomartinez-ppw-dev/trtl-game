@@ -17,6 +17,7 @@ Educational, creative turtle-geometry game for kids (LOGO-inspired). The player 
 - Installable PWA: `public/manifest.webmanifest` + icons. App name `trtl-app`. **Portrait only** (manifest on Android; CSS "rotate your phone" overlay on touch devices in landscape).
 - No service worker yet (deferred on purpose: it would serve stale builds while iterating). Planned near the end of the prototype, hand-written.
 - Vite `base` is `/trtl-game/` (GitHub Pages subpath). Paths inside the manifest must stay relative.
+- **Theme:** UI follows the OS light/dark setting via CSS tokens in `src/styles.css` (`prefers-color-scheme`). All UI colours (strokes, grid, guides, buttons) must use tokens, never hard-coded values. The player's creation colours are data and never change with the theme. `theme-color` meta tags in `index.html` must match `--paper`. The manifest colours are single-valued (light) by necessity.
 - localStorage: prefix every key with `trtl:` (all github.io project pages of this user share one origin).
 
 ## Architecture

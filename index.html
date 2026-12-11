@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>trtl-app</title>
     <meta name="description" content="Build shapes with a turtle and watch them come alive." />
-    <meta name="theme-color" content="#f6f1e3" />
+    <!-- Browser/status bar colour follows the OS theme (must match --paper) -->
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f1e3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1e2320" media="(prefers-color-scheme: dark)" />
 
     <!-- Installable web app (PWA) -->
     <link rel="manifest" href="/manifest.webmanifest" />

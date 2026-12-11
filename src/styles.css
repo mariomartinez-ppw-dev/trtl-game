@@ -1,8 +1,20 @@
+/* Theme tokens. The UI follows the OS light/dark setting.
+   Never use these for the player's creations: their colours are data. */
 :root {
+  color-scheme: light dark;
   --paper: #f6f1e3;
   --ink: #2b2b2b;
   --turtle-shell: #4caf6d;
   --turtle-skin: #2f7d4f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1e2320;
+    --ink: #e8e4d8;
+    --turtle-shell: #5cc27e;
+    --turtle-skin: #3f9a63;
+  }
 }
 
 *,
