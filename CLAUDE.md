@@ -1,0 +1,72 @@
+# trtl-game — working notes for Claude
+
+Educational, creative turtle-geometry game for kids (LOGO-inspired). The player builds shapes with move/turn instructions, the game validates them, the player decorates them, and the creation comes alive in an animation and joins a persistent world.
+
+- Product reference: `GDD.md` (English translation of `GDD_v0.2_1.md`, the Spanish original). Keep both in sync when the design changes.
+- Live build: https://mariomartinez-ppw-dev.github.io/trtl-game/ (deployed by `.github/workflows/deploy.yml` on every push to `main`; tests must pass first).
+
+## Working method (agreed with the user)
+- Work in **small, verifiable increments**. Implement only the current increment; no features from later stages.
+- At the end of each increment: explain how to test it (locally and on the phone via the live URL) and **wait for the user's evaluation** before continuing.
+- Explain important technical decisions briefly. Flag design, performance or architecture risks. Challenge the user's proposals when there is a better alternative.
+- Do not add dependencies without discussing them first. No frameworks (React/Vue/...).
+- Everything in the repo (code, comments, docs, commits) is written in **English**.
+
+## Tech
+- Vanilla JS (ES modules), HTML, CSS, SVG. Vite for dev/build, Vitest for tests.
+- Installable PWA: `public/manifest.webmanifest` + icons. App name `trtl-app`. **Portrait only** (manifest on Android; CSS "rotate your phone" overlay on touch devices in landscape).
+- No service worker yet (deferred on purpose: it would serve stale builds while iterating). Planned near the end of the prototype, hand-written.
+- Vite `base` is `/trtl-game/` (GitHub Pages subpath). Paths inside the manifest must stay relative.
+- localStorage: prefix every key with `trtl:` (all github.io project pages of this user share one origin).
+
+## Architecture
+```
+src/core/        pure logic, no DOM, fully unit-tested (turtle, history, geometry, validation)
+src/challenges/  declarative challenge data (rules, tolerances) — not code
+src/render/      SVG rendering, camera, protractor
+src/ui/          buttons, panels, pointer input
+src/game/        simple state machine (INTRO → BUILD → DECORATE → ...)
+src/storage/     versioned persistence
+tests/           Vitest, node environment, mirrors src/core
+```
+- **Single source of truth: the list of confirmed commands.** Pose and segments are derived by `replay(commands)`. Undo/redo = moving a cursor over that list.
+- Previews are transient UI state and never modify the command list.
+- No framework or reactive store: simple subscribe/notify, full redraw of the drawing layer per change.
+- Use `// @ts-check` + JSDoc types in `src/core/`.
+
+## Model conventions
+- Coordinates: mathematical, **y up**. Only the renderer flips y for SVG.
+- Heading in degrees: **0° = up (north)**, `right` turns clockwise, `left` counter-clockwise (LOGO style).
+- Distances in abstract **grid units**, not pixels.
+- Commands: separate `forward` / `back` / `left` / `right` / `penUp` / `penDown` with positive amounts.
+- Turtle starts at (0, 0), heading 0°, pen down.
+- Geometry comparisons always use explicit tolerances (never `===` on computed floats).
+
+## Commands
+- `npm run dev` — dev server (also on the LAN via `--host`)
+- `npm test` / `npm run test:watch` — Vitest
+- `npm run build` / `npm run preview`
+- Local npm 10.9 has a peer-dependency bug (`Cannot read properties of null (reading 'edgesOut')`) when adding packages; use `npx npm@11 install ...` instead.
+
+## Increment plan
+| # | Increment | Status |
+|---|---|---|
+| 01 | Vite + Vitest setup, full-screen SVG, PWA manifest, GitHub Pages deploy | done (awaiting evaluation) |
+| 02 | Turtle core: pose, commands, replay, undo/redo | |
+| 03 | SVG rendering + temporary fixed-step buttons + undo/redo + auto-fit camera | |
+| 04 | Planar graph: vertex merging, intersection splitting, overlaps | |
+| 05 | Face (closed region) extraction | |
+| 06 | House validator + hints | |
+| 07 | Turn protractor | |
+| 08 | Distance guide (drag handle) | |
+| 09 | Geometric assistance (alignment with existing references) | |
+| 10 | Decoration | |
+| 11 | Animation engine + house reward scene | |
+| 12 | Persistence + My World + house lights | |
+| 13 | Intro/flow screens, catalog shell | |
+
+## Open design questions (decide when their increment arrives)
+- Distance input UX and whether to help the child *reach* aligned points (affects 08/09 and closure tolerance).
+- Validator must handle doors/windows that split or sit inside the square (cycles/outlines, not just minimal faces).
+- Should an overhanging roof (eaves) be accepted? GDD's 5% joint rule currently rejects it.
+- UI language for the kids' text (English/Spanish) — use a simple strings module.
