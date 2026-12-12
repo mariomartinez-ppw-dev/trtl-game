@@ -7,6 +7,9 @@ import { DEFAULT_VIEW_WIDTH } from './camera.js';
 /** @typedef {import('../core/types.js').Pose} Pose */
 /** @typedef {import('./camera.js').ViewBox} ViewBox */
 /** @typedef {import('../core/geometry/graph.js').Graph} Graph */
+/** @typedef {import('../core/geometry/faces.js').Face} Face */
+/** @typedef {import('../core/geometry/faces.js').Outline} Outline */
+/** @typedef {{ graph: Graph, faces: Face[], outlines: Outline[] }} DebugScene */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -34,15 +37,15 @@ export function createStage(svg) {
   svg.appendChild(turtle);
 
   /**
-   * @param {{ view: ViewBox, segments: readonly Segment[], pose: Pose, graph?: Graph }} scene
-   *   `graph` is only passed in debug mode.
+   * @param {{ view: ViewBox, segments: readonly Segment[], pose: Pose, debug?: DebugScene }} scene
+   *   `debug` is only passed in debug mode.
    */
-  function render({ view, segments, pose, graph }) {
+  function render({ view, segments, pose, debug }) {
     svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.width} ${view.height}`);
     renderGrid(gridLayer, view);
     renderSegments(drawingLayer, segments);
     debugLayer.replaceChildren();
-    if (graph) renderGraph(debugLayer, graph, view);
+    if (debug) renderDebug(debugLayer, debug, view);
     placeTurtle(turtle, pose, view);
   }
 
@@ -50,14 +53,28 @@ export function createStage(svg) {
 }
 
 /**
- * DEBUG ONLY (`?debug` in the URL): each graph edge in its own colour and
- * each vertex as a dot. Hard-coded colours are fine here: never shown to players.
+ * DEBUG ONLY (`?debug` in the URL): each face tinted (holes left clear), each
+ * graph edge in its own colour, corners as solid dots and straight-through
+ * vertices as hollow ones. Hard-coded colours are fine here: never shown to players.
  * @param {SVGGElement} g
- * @param {Graph} graph
+ * @param {DebugScene} scene
  * @param {ViewBox} view
  */
-function renderGraph(g, graph, view) {
+function renderDebug(g, { graph, faces, outlines }, view) {
   const radius = (0.12 * view.width) / DEFAULT_VIEW_WIDTH;
+  /** @param {number[]} ids */
+  const ring = (ids) => {
+    const points = ids.map((id) => toSvg(graph.vertices[id]));
+    return `M${points.map((p) => `${p.x} ${p.y}`).join('L')}Z`;
+  };
+  for (const f of faces) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', [f.vertices, ...f.holes.map((h) => outlines[h].vertices)].map(ring).join(''));
+    path.setAttribute('fill', `hsl(${(f.id * 137.5 + 60) % 360} 80% 60% / 0.35)`);
+    path.setAttribute('fill-rule', 'evenodd');
+    g.appendChild(path);
+  }
+  const corners = new Set([...faces, ...outlines].flatMap((item) => item.corners));
   for (const e of graph.edges) {
     const a = toSvg(graph.vertices[e.a]);
     const b = toSvg(graph.vertices[e.b]);
@@ -75,6 +92,7 @@ function renderGraph(g, graph, view) {
     dot.setAttribute('cx', String(p.x));
     dot.setAttribute('cy', String(p.y));
     dot.setAttribute('r', String(radius));
+    if (!corners.has(v.id)) dot.classList.add('straight');
     g.appendChild(dot);
   }
 }

@@ -117,6 +117,14 @@ body {
   fill: #e0245e;
 }
 
+/* Vertex on a loop where the line goes straight on (not a corner), or not on any loop. */
+#stage .debug circle.straight {
+  fill: var(--paper);
+  stroke: #e0245e;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
 #debug-info {
   position: absolute;
   top: 8px;

@@ -3,6 +3,7 @@ import { createHistory, push, undo, redo, canUndo, canRedo, activeCommands } fro
 import { replay } from './core/replay.js';
 import { computeBounds } from './core/bounds.js';
 import { buildGraph } from './core/geometry/graph.js';
+import { extractFaces } from './core/geometry/faces.js';
 import { computeView } from './render/camera.js';
 import { createStage } from './render/stage.js';
 import { createControls } from './ui/controls.js';
@@ -48,11 +49,15 @@ function update() {
   const view = computeView(computeBounds(segments, pose), aspect);
 
   const graph = DEBUG ? buildGraph(segments) : undefined;
-  if (debugInfo && graph) {
-    debugInfo.textContent = `vertices ${graph.vertices.length} · edges ${graph.edges.length}`;
+  const regions = graph ? extractFaces(graph) : undefined;
+  if (debugInfo && graph && regions) {
+    debugInfo.textContent =
+      `vertices ${graph.vertices.length} · edges ${graph.edges.length}` +
+      ` · faces ${regions.faces.length} · outlines ${regions.outlines.length}`;
   }
 
-  stage.render({ view, segments, pose, graph });
+  const debug = graph && regions ? { graph, ...regions } : undefined;
+  stage.render({ view, segments, pose, debug });
   controls.update({ canUndo: canUndo(history), canRedo: canRedo(history), penDown: pose.penDown });
 }
 

@@ -38,7 +38,8 @@ tests/           Vitest, node environment, mirrors src/core
 - Camera (`src/render/camera.js`): "grow only when needed". Default view 10 units wide centred on the origin; grows to fit content + margin; never below the default; matches the screen aspect. The turtle marker keeps a constant on-screen size.
 - `toSvg()` in `src/render/coords.js` is the only place where y is flipped.
 - Planar graph (`src/core/geometry/graph.js`): `buildGraph(segments)` → vertices + de-duplicated edges, split at crossings, T-junctions and overlaps. Snap tolerance 0.25 grid units (`DEFAULT_SNAP_TOLERANCE`, revisit with the distance guide in 08). **Earlier-drawn geometry wins** when snapping. Collinear intermediate vertices are kept (simplified in 05). Segments are never modified.
-- Debug view: add `?debug` to the URL to overlay the graph (coloured edges, vertex dots, counters). Hard-coded colours are allowed only there.
+- Faces (`src/core/geometry/faces.js`): `extractFaces(graph)` → `faces` (minimal closed regions, CCW walks, net `area`, `holes` = ids of outlines floating inside) + `outlines` (outer boundary of each connected group of faces, e.g. the house silhouette; lists its `faces`). Bridges/dangling strokes are ignored (they enclose nothing). `corners` = walk with straight-through vertices removed (`DEFAULT_COLLINEAR_TOLERANCE` 2°, measured against the last kept corner so small bends can't accumulate). The graph keeps collinear vertices; only faces/outlines carry the simplified `corners`.
+- Debug view: add `?debug` to the URL to overlay the graph (tinted faces, coloured edges, solid corner dots / hollow straight-through dots, counters). Hard-coded colours are allowed only there.
 
 ## Model conventions
 - Coordinates: mathematical, **y up**. Only the renderer flips y for SVG.
@@ -62,8 +63,8 @@ tests/           Vitest, node environment, mirrors src/core
 | 01 | Vite + Vitest setup, full-screen SVG, PWA manifest, GitHub Pages deploy, OS theme | done |
 | 02 | Turtle core: pose, commands, replay, undo/redo | done |
 | 03 | SVG rendering + temporary fixed-step buttons + undo/redo + grow-only camera | done (first kid feedback: positive) |
-| 04 | Planar graph: vertex merging, intersection splitting, overlaps | done (awaiting evaluation) |
-| 05 | Face (closed region) extraction | |
+| 04 | Planar graph: vertex merging, intersection splitting, overlaps | done |
+| 05 | Face (closed region) extraction | done (awaiting evaluation) |
 | 06 | House validator + hints | |
 | 07 | Turn protractor | |
 | 08 | Distance guide (drag handle) | |
